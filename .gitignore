@@ -1,0 +1,40 @@
+# ==================== 通用 ====================
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+*.bak
+
+# ==================== IDE ====================
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# ==================== 后端 (Spring Boot + Maven) ====================
+backend/target/
+backend/*.jar
+backend/*.war
+backend/*.class
+
+# Maven
+backend/.mvn/
+backend/mvnw
+backend/mvnw.cmd
+
+# ==================== 前端 (Vite + Vue3 + Node.js) ====================
+frontend/node_modules/
+frontend/dist/
+frontend/*.local
+
+# ==================== 环境与敏感文件 ====================
+*.env.local
+*.env.*.local
+
+# ==================== 系统缓存 ====================
+.cache/
+*.pid
