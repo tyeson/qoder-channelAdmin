@@ -16,3 +16,10 @@ interface LoginParams {
 interface LoginResult {
   token: string
 }
+
+// 重置密码请求参数
+interface ResetPasswordParams {
+  contact: string      // 手机号或邮箱
+  code: string         // 验证码
+  newPassword: string  // 新密码
+}
