@@ -1,27 +1,44 @@
 <template>
   <div class="login-container">
-    <div class="login-card">
-      <h1 class="login-title">后台管理系统</h1>
-      <el-form ref="formRef" :model="formData" :rules="rules" class="login-form" @keyup.enter="handleLogin">
-        <el-form-item prop="username">
-          <el-input v-model="formData.username" placeholder="请输入账号" size="large" clearable>
-            <template #prefix>
-              <el-icon><User /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item prop="password">
-          <el-input v-model="formData.password" type="password" placeholder="请输入密码" size="large" show-password>
-            <template #prefix>
-              <el-icon><Lock /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item class="login-btn-item">
-          <el-button type="primary" size="large" class="login-btn" :loading="loading" @click="handleLogin"> 登 录 </el-button>
-          <div class="forgot-password-link" @click="openForgotPasswordDialog">忘记密码？</div>
-        </el-form-item>
-      </el-form>
+    <!-- 顶部标题 -->
+    <div class="login-title">
+      <p>核心数据系统</p>
+      <p class="company-name">gx0001</p>
+    </div>
+
+    <!-- 主体区域 -->
+    <div class="login-main">
+      <!-- 左侧白色表单区 -->
+      <div class="main-left">
+        <!-- 语言选择器 -->
+        <div class="language">
+          <span class="language-text"
+            >简体中文 <el-icon class="arrow-down"><ArrowDown /></el-icon
+          ></span>
+        </div>
+        <!-- 欢迎文字标题（两侧有线条装饰） -->
+        <div class="form-title form-title-zh">欢迎登录核心数据系统</div>
+
+        <!-- 登录表单 -->
+        <el-form ref="formRef" :model="formData" :rules="rules" class="login-form" @keyup.enter="handleLogin">
+          <el-form-item prop="username">
+            <el-input v-model="formData.username" placeholder="请输入用户账号" maxlength="20" class="icon-sty" :prefix-icon="User" />
+          </el-form-item>
+          <el-form-item prop="password">
+            <el-input v-model="formData.password" type="password" placeholder="请输入登录密码" show-password class="icon-sty" :prefix-icon="Lock" />
+          </el-form-item>
+
+          <i class="forget-emailLogin">短信验证码登录</i>
+          <i class="forget-pwd" @click="openForgotPasswordDialog">忘记密码?</i>
+
+          <div class="login-in">
+            <el-button type="primary" round class="btn" :loading="loading" @click="handleLogin">登录</el-button>
+          </div>
+        </el-form>
+      </div>
+
+      <!-- 右侧图片区（纯背景图，没有蓝色圆形） -->
+      <div class="main-right"></div>
     </div>
 
     <!-- 忘记密码弹窗 -->
@@ -57,7 +74,7 @@ import { ref, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { User, Lock } from '@element-plus/icons-vue'
+import { User, Lock, ArrowDown } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/modules/user'
 import { authApi } from '@/api/modules/auth'
 import { usernamePattern, passwordMinLength, passwordMaxLength, phonePattern, emailPattern, codePattern } from '@/utils/validate'
@@ -226,58 +243,224 @@ const handleResetPassword = async () => {
 </script>
 
 <style lang="scss" scoped>
+$theme-color: #61c2aa;
+$input-bg: #f2f5f5;
+
 .login-container {
   width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.login-card {
-  width: 400px;
-  padding: 40px;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  min-height: 100vh;
+  background: url('@/assets/images/login-bg.png') no-repeat center center;
+  background-size: cover;
+  font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  overflow: hidden;
+  position: relative;
 }
 
 .login-title {
+  display: block;
+  margin: 60px 0 70px;
+  color: #333;
+  font-size: 32px;
+  font-weight: 600;
   text-align: center;
-  font-size: 24px;
-  color: #303133;
-  margin-bottom: 30px;
-  font-weight: 500;
+  letter-spacing: 2px;
+
+  p {
+    font-size: 32px;
+    font-weight: 600;
+    color: #333;
+    letter-spacing: 2px;
+    margin: 0;
+  }
+
+  .company-name {
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: 500;
+    color: #333;
+    letter-spacing: 2px;
+  }
+}
+
+.login-main {
+  width: 960px;
+  height: 510px;
+  margin: 0 auto;
+  position: relative;
+  background-color: #fff;
+  border-radius: 24px;
+  box-shadow: rgba(81, 126, 255, 0.12) 0px 6px 20px 0px;
+  overflow: visible;
+}
+
+.main-left {
+  width: 450px;
+  height: 100%;
+  float: left;
+  background-color: #fff;
+  position: relative;
+  display: block;
+  padding: 0;
+}
+
+.form-title {
+  width: 75%;
+  margin: 0 auto;
+  padding: 0 40px;
+  text-align: center;
+  position: relative;
+  top: 23%;
+  color: $theme-color;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+/* 标题两侧的线条装饰 - 用伪元素实现 */
+.form-title-zh {
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 38px;
+    height: 2px;
+    background-color: transparent;
+  }
+
+  &::before {
+    background-image: linear-gradient(to left, $theme-color, #fff);
+    left: 0;
+  }
+
+  &::after {
+    background-image: linear-gradient(to right, $theme-color, #fff);
+    right: 0;
+  }
 }
 
 .login-form {
+  width: 270px;
+  margin: 0 90px;
+  position: relative;
+  top: 29%;
+
   .el-form-item {
-    margin-bottom: 24px;
+    margin-bottom: 22px;
   }
 }
 
-.login-btn-item {
-  :deep(.el-form-item__content) {
-    flex-direction: column;
-    align-items: flex-end;
+/* 输入框样式 */
+.icon-sty {
+  :deep(.el-input__wrapper) {
+    background-color: $input-bg;
+    border-radius: 12px;
+    box-shadow: none !important;
+    padding: 0 15px 0 10px;
+
+    &.is-focus {
+      box-shadow: none !important;
+    }
+  }
+
+  :deep(.el-input__inner) {
+    background-color: $input-bg;
+    border-radius: 12px;
+    padding: 0 15px 0 35px;
+    height: 40px;
+    line-height: 40px;
+    font-size: 14px;
+    color: #606266;
+    box-shadow: none !important;
+
+    &::placeholder {
+      color: #999;
+    }
+
+    &:focus {
+      box-shadow: none !important;
+      border: none;
+    }
+  }
+
+  :deep(.el-input__prefix) {
+    margin-right: 8px;
+
+    .el-input__prefix-inner {
+      .el-icon {
+        border-right: 1px solid #999;
+        height: 18px;
+        line-height: 18px;
+        width: 25px;
+        color: #c0c4cc;
+      }
+    }
   }
 }
 
-.login-btn {
-  width: 100%;
-}
-
-.forgot-password-link {
-  margin-top: 12px;
+/* 链接文字 - 用 i 标签实现，左右分布 */
+.forget-emailLogin,
+.forget-pwd {
+  font-style: normal;
   font-size: 14px;
-  color: #667eea;
+  color: $theme-color;
   cursor: pointer;
-  transition: color 0.3s;
+  margin-top: -4px;
+}
 
-  &:hover {
-    color: #764ba2;
+.forget-emailLogin {
+  float: left;
+}
+
+.forget-pwd {
+  float: right;
+}
+
+/* 登录按钮区域 */
+.login-in {
+  clear: both;
+  padding-top: 40px;
+
+  .btn {
+    width: 270px;
+    height: 40px;
+    background-color: $theme-color;
+    border-color: $theme-color;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+
+    &:hover,
+    &:focus {
+      background-color: lighten($theme-color, 5%);
+      border-color: lighten($theme-color, 5%);
+    }
   }
+}
+
+/* 语言选择 - 在左侧顶部 */
+.language {
+  position: absolute;
+  top: 10px;
+  left: 30px;
+
+  .language-text {
+    color: $theme-color;
+    font-size: 14px;
+    cursor: default;
+
+    .arrow-down {
+      font-style: normal;
+    }
+  }
+}
+
+/* 右侧图片区 - 没有蓝色圆形，纯背景图 */
+.main-right {
+  width: 510px;
+  height: 100%;
+  float: right;
+  background: url('@/assets/images/login-right.png') no-repeat center center;
+  background-size: contain;
 }
 
 // 忘记密码弹窗样式
