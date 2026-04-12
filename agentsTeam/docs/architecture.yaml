@@ -1,0 +1,137 @@
+agent-team/
+├── .trae/                       # Trae配置目录
+│   └── skills/                  # 技能目录
+│       └── requirement-processor/
+│           └── SKILL.md         # 需求处理技能
+└── agentsTeam/                  # Agent Team 组件目录
+    ├── agent-team.yaml          # 主配置文件
+    ├── agents/                  # Agent定义目录
+    │   ├── requirement_analyst.yaml  # 需求分析师配置
+    │   ├── developer.yaml       # 开发工程师配置
+    │   ├── tester.yaml          # 测试工程师配置
+    │   └── reviewer.yaml        # 代码审核员配置
+    ├── workflows/               # 工作流定义目录
+    │   ├── workflows.yaml       # 工作流配置
+    │   └── trigger.yaml         # 触发机制配置
+    ├── core/                    # 核心模块目录
+    │   └── communication.yaml   # 通信协议配置
+    ├── tools/                   # 工具集定义目录
+    │   └── tools.yaml           # 工具配置
+    ├── config/                  # 配置目录
+    │   ├── trae-integration.yaml    # Trae集成配置
+    │   └── archive.yaml         # 归档配置
+    ├── docs/                    # 文档目录
+    │   ├── architecture.yaml    # 架构说明
+    │   └── examples.yaml        # 使用示例
+    ├── requirements/            # 需求输入目录
+    │   ├── template.yaml        # 需求模板
+    │   └── example-login-feature.md  # 示例需求
+    ├── artifacts/               # 输出产物目录
+    │   └── .gitkeep
+    ├── archive/                 # 归档目录
+    │   └── <requirement-name>-<date>/  # 按需求命名的归档文件夹
+    │       ├── requirement.yaml # 原始需求文件
+    │       ├── design/          # 技术设计文档
+    │       │   ├── specification.md
+    │       │   └── architecture.md
+    │       ├── tasks/           # 任务记录
+    │       │   ├── task-list.md
+    │       │   └── task-log.md
+    │       ├── reports/         # 报告文档
+    │       │   ├── test-report.md
+    │       │   └── review-report.md
+    │       └── summary.md       # 完成总结
+    └── logs/                    # 日志目录
+        └── .gitkeep
+
+workflow_stages:
+  standard_dev_flow:
+    description: 标准开发流程阶段说明
+    
+    stages:
+      - name: analysis
+        description: 需求分析阶段
+        agent: requirement_analyst
+        outputs:
+          - specification: 技术规格说明
+          - task_list: 任务分解清单
+          - affected_files: 变更文件清单（必须包含完整路径）
+          - design: 技术设计文档
+        
+      - name: implementation_review
+        description: 实施审查阶段（手动）
+        type: manual
+        blocking: true
+        reviewer: human_reviewer
+        purpose: |
+          由实施人员手动审查技术方案和任务拆解
+          确认后方可进入自动开发阶段
+        review_content:
+          - 技术设计文档 (design)
+          - 任务分解清单 (task_list)
+          - 变更文件清单 (affected_files)
+        required_output:
+          - review_status: approved | rejected
+          - review_comments: 审查意见
+          - approved_files: 确认的变更文件列表
+        
+      - name: development
+        description: 开发实现阶段
+        agent: developer
+        trigger: after_implementation_review_approved
+        inputs:
+          - specification
+          - task_list
+          - approved_files
+        
+      - name: testing
+        description: 测试验证阶段
+        agent: tester
+        
+      - name: review
+        description: 代码审核阶段
+        agent: reviewer
+        
+      - name: archive
+        description: 归档收集阶段
+        agent: orchestrator
+        collect:
+          - requirement.yaml
+          - design/
+          - tasks/
+          - reports/
+          - summary.md
+
+implementation_review_guide:
+  title: 实施审查指南
+  
+  checklist:
+    - item: 技术方案合理性
+      description: 评估技术方案是否符合项目架构和规范
+    
+    - item: 任务拆解完整性
+      description: 确认任务拆解是否覆盖所有需求点
+    
+    - item: 文件路径准确性
+      description: |
+        核对所有变更文件路径是否正确
+        - 新建文件路径是否存在冲突
+        - 修改文件路径是否准确
+        - 删除文件是否合理
+    
+    - item: 影响范围评估
+      description: 评估变更对现有功能的影响
+    
+    - item: 风险识别
+      description: 确认是否识别了潜在风险
+
+  approval_criteria:
+    - 技术方案清晰可行
+    - 任务拆解完整合理
+    - 文件路径准确无误
+    - 风险已识别并有应对措施
+
+  rejection_handling:
+    - 返回需求分析阶段修改
+    - 记录拒绝原因
+    - 通知相关人员

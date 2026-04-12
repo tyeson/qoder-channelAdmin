@@ -1,0 +1,138 @@
+archive:
+  name: 归档收集系统
+  description: 需求开发完成后自动归档相关文档和产物
+
+  trigger:
+    condition: workflow_completed
+    workflow_types:
+      - standard_dev_flow
+      - bug_fix_flow
+      - quick_task_flow
+
+  archive_structure:
+    root_dir: ./agentsTeam/archive
+    naming_pattern: '<requirement-name>-<yyyy-mm-dd>'
+
+    folders:
+      - name: design
+        description: 技术设计文档
+        contents:
+          - specification.md
+          - architecture.md
+          - api-design.md
+          - affected-files.md
+
+      - name: tasks
+        description: 任务记录
+        contents:
+          - task-list.md
+          - task-log.md
+          - time-tracking.md
+
+      - name: reports
+        description: 报告文档
+        contents:
+          - test-report.md
+          - review-report.md
+          - implementation-review.md
+          - final-report.md
+
+      - name: code
+        description: 代码变更记录
+        contents:
+          - changes-summary.md
+          - affected-files-list.md
+          - diff.patch
+
+  collection_rules:
+    sources:
+      - type: requirement_file
+        source: ./agentsTeam/requirements/
+        destination: './'
+        filename: 'requirement.yaml'
+
+      - type: design_docs
+        source: './agentsTeam/artifacts/{task_id}/design/'
+        destination: './design/'
+
+      - type: affected_files
+        source: './agentsTeam/artifacts/{task_id}/design/affected-files.md'
+        destination: './design/affected-files.md'
+        required: true
+        description: 变更文件清单，包含所有需要变更的文件路径
+
+      - type: task_docs
+        source: './agentsTeam/artifacts/{task_id}/tasks/'
+        destination: './tasks/'
+
+      - type: implementation_review
+        source: './agentsTeam/artifacts/{task_id}/review/implementation-review.md'
+        destination: './reports/implementation-review.md'
+        description: 实施审查记录
+
+      - type: test_reports
+        source: './agentsTeam/artifacts/{task_id}/reports/'
+        destination: './reports/'
+
+      - type: code_changes
+        source: './agentsTeam/artifacts/{task_id}/code/'
+        destination: './code/'
+
+      - type: approved_files_list
+        source: './agentsTeam/artifacts/{task_id}/code/affected-files-list.md'
+        destination: './code/affected-files-list.md'
+        required: true
+        description: 最终确认的变更文件列表
+
+  summary_generation:
+    enabled: true
+    template: |
+      # 需求完成总结
+
+      ## 基本信息
+      - 需求名称: {title}
+      - 完成日期: {date}
+      - 开发周期: {duration}
+
+      ## 完成内容
+      {completed_items}
+
+      ## 技术方案
+      {technical_summary}
+
+      ## 测试结果
+      {test_summary}
+
+      ## 代码变更
+      {code_summary}
+
+      ## 备注
+      {notes}
+
+  cleanup:
+    enabled: true
+    actions:
+      - move_processed_requirements: true
+      - clear_temp_artifacts: true
+      - compress_old_archives: false
+
+    processed_requirements_dir: ./agentsTeam/archive/processed/
+
+  retention:
+    default_days: 365
+    categories:
+      critical: 730
+      high: 365
+      medium: 180
+      low: 90
+
+  metadata:
+    include:
+      - task_id
+      - workflow_type
+      - start_time
+      - end_time
+      - duration
+      - agents_involved
+      - files_changed
+      - test_coverage

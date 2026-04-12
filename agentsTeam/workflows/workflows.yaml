@@ -1,0 +1,291 @@
+workflows:
+  standard_dev_flow:
+    name: 标准开发流程
+    description: 完整的需求到交付流程
+    trigger:
+      type: new_requirement
+      input_schema:
+        type: object
+        required:
+          - title
+          - description
+        properties:
+          title:
+            type: string
+            description: 需求标题
+          description:
+            type: string
+            description: 需求详细描述
+          priority:
+            type: string
+            enum: [low, medium, high, critical]
+            default: medium
+          context:
+            type: object
+            description: 项目上下文信息
+
+    stages:
+      - stage: analysis
+        agent: requirement_analyst
+        description: 需求分析阶段
+        inputs:
+          - requirement
+          - context
+        outputs:
+          - specification
+          - task_list
+          - affected_files
+        timeout: 600
+        retry: 2
+
+      - stage: implementation_review
+        agent: human_reviewer
+        description: 实施审查阶段（手动）
+        type: manual
+        inputs:
+          - specification
+          - task_list
+          - affected_files
+        outputs:
+          - review_status
+          - review_comments
+          - approved_files
+        required_actions:
+          - review_technical_design
+          - review_task_breakdown
+          - confirm_affected_files
+          - approve_or_reject
+        blocking: true
+        notification:
+          on_enter: true
+          message: '请审查技术方案和任务拆解，确认后可进入开发阶段'
+        timeout: 86400
+
+      - stage: development
+        agent: developer
+        description: 开发实现阶段
+        trigger: after_implementation_review_approved
+        inputs:
+          - specification
+          - task_list
+          - approved_files
+        outputs:
+          - implementation
+          - code_changes
+        timeout: 1800
+        retry: 1
+
+      - stage: testing
+        agent: tester
+        description: 测试验证阶段
+        inputs:
+          - implementation
+          - specification
+        outputs:
+          - test_report
+          - bugs
+        timeout: 900
+        retry: 2
+        loop_condition:
+          check: has_bugs
+          max_iterations: 3
+          on_true:
+            agent: developer
+            action: fix_bugs
+
+      - stage: review
+        agent: reviewer
+        description: 代码审核阶段
+        inputs:
+          - code_changes
+          - test_report
+        outputs:
+          - review_report
+          - approval_status
+        timeout: 600
+        retry: 1
+        loop_condition:
+          check: needs_changes
+          max_iterations: 2
+          on_true:
+            agent: developer
+            action: make_changes
+
+      - stage: archive
+        agent: orchestrator
+        description: 归档收集阶段
+        trigger: on_completion
+        inputs:
+          - requirement
+          - specification
+          - task_list
+          - code_changes
+          - test_report
+          - review_report
+        outputs:
+          - archive_path
+          - summary
+        actions:
+          - create_archive_folder
+          - collect_design_docs
+          - collect_task_docs
+          - collect_reports
+          - generate_summary
+          - cleanup_temp_files
+        timeout: 300
+
+    completion:
+      conditions:
+        - review_report.approval_status == "approved"
+        - test_report.summary.failed == 0
+        - archive_path != null
+      outputs:
+        - final_report
+        - archive_path
+
+  bug_fix_flow:
+    name: Bug修复流程
+    description: 快速Bug修复流程
+    trigger:
+      type: bug_report
+      input_schema:
+        type: object
+        required:
+          - bug_description
+          - severity
+        properties:
+          bug_description:
+            type: string
+          severity:
+            type: string
+            enum: [minor, major, critical]
+          reproduction_steps:
+            type: array
+          expected_behavior:
+            type: string
+          actual_behavior:
+            type: string
+
+    stages:
+      - stage: investigation
+        agent: developer
+        description: 问题调查
+        inputs:
+          - bug_report
+        outputs:
+          - root_cause
+          - fix_plan
+        timeout: 600
+
+      - stage: fix
+        agent: developer
+        description: 修复实现
+        inputs:
+          - root_cause
+          - fix_plan
+        outputs:
+          - code_changes
+        timeout: 900
+
+      - stage: verify
+        agent: tester
+        description: 验证修复
+        inputs:
+          - code_changes
+          - bug_report
+        outputs:
+          - verification_result
+        timeout: 300
+
+      - stage: archive
+        agent: orchestrator
+        description: 归档收集阶段
+        trigger: on_completion
+        inputs:
+          - bug_report
+          - root_cause
+          - fix_plan
+          - code_changes
+          - verification_result
+        outputs:
+          - archive_path
+          - summary
+        actions:
+          - create_archive_folder
+          - collect_bug_docs
+          - collect_fix_records
+          - generate_summary
+        timeout: 150
+
+  quick_task_flow:
+    name: 快速任务流程
+    description: 简单任务快速处理
+    trigger:
+      type: quick_task
+      input_schema:
+        type: object
+        required:
+          - task
+        properties:
+          task:
+            type: string
+          type:
+            type: string
+            enum: [refactor, document, config, other]
+
+    stages:
+      - stage: execute
+        agent: developer
+        description: 执行任务
+        inputs:
+          - task
+        outputs:
+          - result
+        timeout: 300
+
+      - stage: verify
+        agent: tester
+        description: 验证结果
+        inputs:
+          - result
+        outputs:
+          - verification
+        timeout: 150
+
+      - stage: archive
+        agent: orchestrator
+        description: 归档收集阶段
+        trigger: on_completion
+        inputs:
+          - task
+          - result
+          - verification
+        outputs:
+          - archive_path
+          - summary
+        actions:
+          - create_archive_folder
+          - collect_task_docs
+          - generate_summary
+        timeout: 60
+
+state_management:
+  storage: memory | file | database
+  persistence: true
+  checkpoint:
+    enabled: true
+    interval: 300
+  recovery:
+    enabled: true
+    strategy: resume_from_checkpoint
+
+error_handling:
+  on_failure:
+    strategy: retry | skip | abort
+    notification: true
+    fallback_agent: null
+  on_timeout:
+    strategy: escalate
+    notification: true
+  max_retries: 3
+  backoff: exponential

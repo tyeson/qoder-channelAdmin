@@ -1,0 +1,179 @@
+trigger_system:
+  name: Agent Team 触发系统
+  version: 1.0.0
+
+trigger_types:
+  automatic:
+    description: 自动触发，无需人工干预
+    sources:
+      - type: file_watcher
+        description: 监听文件变化触发
+        config:
+          watch_dir: ./agentsTeam/requirements
+          file_patterns:
+            - '*.md'
+            - '*.yaml'
+            - '*.json'
+          on_event: create | modify
+
+      - type: webhook
+        description: HTTP Webhook 触发
+        config:
+          endpoint: /api/trigger
+          method: POST
+          auth: bearer_token
+
+      - type: schedule
+        description: 定时任务触发
+        config:
+          cron: '0 9 * * *'
+          timezone: Asia/Shanghai
+
+      - type: message_queue
+        description: 消息队列触发
+        config:
+          queue_type: rabbitmq | kafka | redis
+          queue_name: agent_tasks
+
+  manual:
+    description: 手动触发
+    methods:
+      - type: cli
+        command: agent-team run --requirement <file>
+
+      - type: api
+        endpoint: POST /api/v1/tasks
+
+      - type: interactive
+        description: 交互式输入需求
+
+trigger_rules:
+  rule_engine:
+    type: condition_based
+    rules:
+      - name: high_priority_urgent
+        condition: "priority == 'critical'"
+        action:
+          workflow: standard_dev_flow
+          params:
+            timeout_multiplier: 0.5
+            notification: immediate
+
+      - name: bug_critical
+        condition: "type == 'bug' and severity == 'critical'"
+        action:
+          workflow: bug_fix_flow
+          params:
+            priority: highest
+
+      - name: simple_task
+        condition: "complexity == 'low'"
+        action:
+          workflow: quick_task_flow
+
+      - name: default_flow
+        condition: 'true'
+        action:
+          workflow: standard_dev_flow
+
+input_preprocessing:
+  steps:
+    - name: parse_input
+      description: 解析输入格式
+      handlers:
+        - format: markdown
+          parser: markdown_parser
+        - format: yaml
+          parser: yaml_parser
+        - format: json
+          parser: json_parser
+        - format: natural_language
+          parser: nlp_parser
+
+    - name: validate_input
+      description: 验证输入完整性
+      validators:
+        - check: required_fields
+        - check: format_valid
+        - check: size_limit
+
+    - name: enrich_context
+      description: 丰富上下文信息
+      enrichers:
+        - type: project_info
+        - type: recent_changes
+        - type: related_files
+
+output_postprocessing:
+  steps:
+    - name: format_output
+      description: 格式化输出
+      formatters:
+        - type: markdown_report
+        - type: json_artifacts
+
+    - name: notify_stakeholders
+      description: 通知相关方
+      channels:
+        - type: email
+        - type: webhook
+        - type: message
+
+    - name: archive_results
+      description: 归档结果
+      storage:
+        - type: file
+          path: ./agentsTeam/artifacts/{date}/{task_id}
+        - type: database
+          table: task_history
+
+event_hooks:
+  on_trigger:
+    - log_event
+    - validate_input
+    - allocate_resources
+
+  on_start:
+    - notify_start
+    - create_workspace
+
+  on_progress:
+    - update_status
+    - checkpoint
+
+  on_complete:
+    - generate_report
+    - cleanup_resources
+    - notify_complete
+
+  on_error:
+    - log_error
+    - notify_error
+    - attempt_recovery
+
+  on_timeout:
+    - force_checkpoint
+    - notify_timeout
+    - escalate
+
+monitoring:
+  metrics:
+    - trigger_count
+    - success_rate
+    - average_duration
+    - error_rate
+
+  logging:
+    level: info
+    format: json
+    output:
+      - console
+      - file
+      - remote
+
+  alerting:
+    rules:
+      - condition: 'error_rate > 0.1'
+        severity: warning
+      - condition: 'error_rate > 0.3'
+        severity: critical

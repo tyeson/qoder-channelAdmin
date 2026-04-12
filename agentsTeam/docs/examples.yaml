@@ -1,0 +1,261 @@
+examples:
+  basic_usage:
+    name: 基础使用示例
+    description: 最简单的需求触发流程
+    
+    input:
+      title: "添加用户登录功能"
+      description: |
+        需要实现一个用户登录功能：
+        1. 用户名密码登录
+        2. 记住登录状态
+        3. 登录失败提示
+      priority: "high"
+      
+    expected_flow:
+      - stage: analysis
+        agent: requirement_analyst
+        output:
+          summary: "实现用户登录认证功能"
+          features:
+            - name: "用户名密码认证"
+              priority: "high"
+            - name: "Session管理"
+              priority: "high"
+            - name: "错误处理"
+              priority: "medium"
+          tasks:
+            - id: "T001"
+              description: "创建登录页面UI"
+              assignee: "developer"
+            - id: "T002"
+              description: "实现认证API"
+              assignee: "developer"
+            - id: "T003"
+              description: "添加Session管理"
+              assignee: "developer"
+              
+      - stage: development
+        agent: developer
+        output:
+          files_changed:
+            - "src/pages/Login.tsx"
+            - "src/api/auth.ts"
+            - "src/utils/session.ts"
+          tests_added:
+            - "tests/auth.test.ts"
+            
+      - stage: testing
+        agent: tester
+        output:
+          test_cases: 15
+          passed: 15
+          failed: 0
+          
+      - stage: review
+        agent: reviewer
+        output:
+          approval_status: "approved"
+          suggestions:
+            - "建议添加登录限流机制"
+
+  bug_fix_example:
+    name: Bug修复示例
+    description: 快速修复生产环境Bug
+    
+    input:
+      type: "bug_report"
+      bug_description: "用户登录后刷新页面会退出登录"
+      severity: "critical"
+      reproduction_steps:
+        - "用户登录成功"
+        - "刷新浏览器页面"
+        - "用户被退出登录"
+      expected_behavior: "刷新后应保持登录状态"
+      actual_behavior: "刷新后退出登录"
+      
+    expected_flow:
+      - stage: investigation
+        agent: developer
+        output:
+          root_cause: "Session存储在内存中，刷新后丢失"
+          fix_plan: "将Session持久化到localStorage"
+          
+      - stage: fix
+        agent: developer
+        output:
+          files_changed:
+            - "src/utils/session.ts"
+            
+      - stage: verify
+        agent: tester
+        output:
+          verification_result: "passed"
+          test_scenarios:
+            - "登录后刷新保持登录"
+            - "关闭浏览器重新打开保持登录"
+            - "Session过期后正确处理"
+
+  complex_feature_example:
+    name: 复杂功能示例
+    description: 多模块协作的复杂需求
+    
+    input:
+      title: "实现购物车功能"
+      description: |
+        需要实现完整的购物车功能：
+        1. 添加商品到购物车
+        2. 修改商品数量
+        3. 删除商品
+        4. 计算总价
+        5. 应用优惠券
+        6. 结算流程
+      priority: "high"
+      context:
+        existing_modules:
+          - "用户模块"
+          - "商品模块"
+          - "订单模块"
+          
+    expected_flow:
+      - stage: analysis
+        agent: requirement_analyst
+        output:
+          features:
+            - name: "购物车基础操作"
+              sub_features:
+                - "添加商品"
+                - "修改数量"
+                - "删除商品"
+            - name: "价格计算"
+              sub_features:
+                - "商品小计"
+                - "总价计算"
+                - "优惠券应用"
+            - name: "结算流程"
+              sub_features:
+                - "地址选择"
+                - "支付方式"
+                - "订单生成"
+          dependencies:
+            - "用户认证模块"
+            - "商品库存模块"
+            - "优惠券服务"
+            
+      - stage: development
+        agent: developer
+        iterations: 3
+        output:
+          modules_created:
+            - "src/modules/cart"
+            - "src/modules/checkout"
+          api_endpoints:
+            - "POST /api/cart/add"
+            - "PUT /api/cart/update"
+            - "DELETE /api/cart/remove"
+            - "POST /api/cart/checkout"
+            
+      - stage: testing
+        agent: tester
+        output:
+          test_coverage: "85%"
+          scenarios_tested:
+            - "添加商品流程"
+            - "数量修改边界测试"
+            - "优惠券计算准确性"
+            - "并发操作测试"
+            
+      - stage: review
+        agent: reviewer
+        output:
+          issues_found: 2
+          suggestions:
+            - "添加购物车过期清理机制"
+            - "考虑库存预占逻辑"
+
+best_practices:
+  requirement_writing:
+    title: 如何编写高质量需求
+    guidelines:
+      - name: "明确具体"
+        description: "避免模糊表述，明确说明期望结果"
+        good_example: "用户点击登录按钮后，验证用户名密码，成功后跳转到首页"
+        bad_example: "实现登录功能"
+        
+      - name: "提供上下文"
+        description: "说明相关模块、技术栈、约束条件"
+        example: |
+          项目使用React + TypeScript
+          后端API基础路径: /api/v1
+          需要兼容移动端
+          
+      - name: "说明优先级"
+        description: "帮助Agent合理安排开发顺序"
+        
+      - name: "包含验收标准"
+        description: "明确功能完成的判断标准"
+        example: |
+          验收标准：
+          - 登录成功后跳转首页
+          - 登录失败显示错误提示
+          - 密码错误3次锁定账户
+
+  workflow_optimization:
+    title: 工作流优化建议
+    tips:
+      - name: "合理拆分需求"
+        description: "大需求拆分为小需求，便于迭代和验证"
+        
+      - name: "设置合适的超时"
+        description: "根据任务复杂度设置合理的超时时间"
+        
+      - name: "利用检查点"
+        description: "启用检查点机制，支持断点续传"
+        
+      - name: "配置通知"
+        description: "设置关键节点的通知，及时了解进度"
+
+  agent_coordination:
+    title: Agent协作建议
+    tips:
+      - name: "明确交接内容"
+        description: "每个Agent输出应有明确格式，便于下游Agent理解"
+        
+      - name: "减少循环"
+        description: "合理设计流程，减少Agent间的来回循环"
+        
+      - name: "并行处理"
+        description: "独立任务可以并行执行，提高效率"
+
+  troubleshooting:
+    title: 常见问题排查
+    issues:
+      - problem: "任务卡住不动"
+        causes:
+          - "Agent等待输入"
+          - "工具执行超时"
+          - "资源不足"
+        solutions:
+          - "检查日志输出"
+          - "调整超时设置"
+          - "检查资源使用情况"
+          
+      - problem: "输出质量不高"
+        causes:
+          - "需求描述不清"
+          - "上下文不足"
+          - "Agent配置不当"
+        solutions:
+          - "优化需求描述"
+          - "提供更多上下文"
+          - "调整Agent提示词"
+          
+      - problem: "循环次数过多"
+        causes:
+          - "验收标准不明确"
+          - "测试用例不完整"
+          - "Bug修复不彻底"
+        solutions:
+          - "明确验收标准"
+          - "完善测试用例"
+          - "增加代码审核"

@@ -1,0 +1,137 @@
+communication:
+  protocol: message_passing
+  style: async | sync
+
+message_bus:
+  type: internal
+  config:
+    max_queue_size: 1000
+    message_ttl: 3600
+
+message_types:
+  - type: task_assignment
+    description: 任务分配消息
+    schema:
+      from: string
+      to: string
+      task_id: string
+      task_data: object
+      priority: string
+      deadline: datetime
+      
+  - type: task_result
+    description: 任务结果消息
+    schema:
+      from: string
+      to: string
+      task_id: string
+      status: string
+      result: object
+      artifacts: array
+      
+  - type: query
+    description: 查询消息
+    schema:
+      from: string
+      to: string
+      query_type: string
+      query_data: object
+      
+  - type: response
+    description: 响应消息
+    schema:
+      from: string
+      to: string
+      query_id: string
+      response_data: object
+      
+  - type: notification
+    description: 通知消息
+    schema:
+      from: string
+      to: string | broadcast
+      notification_type: string
+      message: string
+      severity: string
+
+communication_patterns:
+  request_response:
+    description: 请求-响应模式
+    use_case: Agent间信息查询
+    timeout: 60
+    
+  publish_subscribe:
+    description: 发布-订阅模式
+    use_case: 状态更新广播
+    channels:
+      - status_updates
+      - error_events
+      - completion_events
+      
+  pipeline:
+    description: 管道模式
+    use_case: 顺序处理流程
+    stages: sequential
+
+shared_state:
+  type: centralized
+  storage:
+    backend: memory
+    persistence: false
+    
+  state_schema:
+    current_task:
+      type: object
+      properties:
+        task_id: string
+        status: string
+        current_stage: string
+        assigned_agent: string
+        
+    artifacts:
+      type: object
+      properties:
+        specification: object
+        implementation: object
+        test_report: object
+        review_report: object
+        
+    context:
+      type: object
+      properties:
+        project_info: object
+        requirements: object
+        constraints: object
+
+  access_control:
+    read: all_agents
+    write: current_agent
+    lock_strategy: optimistic
+
+conflict_resolution:
+  strategy: priority_based
+  rules:
+    - condition: simultaneous_access
+      resolution: queue_by_priority
+      
+    - condition: resource_conflict
+      resolution: lock_and_wait
+      
+    - condition: decision_conflict
+      resolution: escalate_to_orchestrator
+
+handoff_protocol:
+  pre_handoff:
+    - save_state
+    - validate_output
+    - prepare_context
+    
+  handoff:
+    - notify_next_agent
+    - transfer_artifacts
+    - update_status
+    
+  post_handoff:
+    - log_handoff
+    - cleanup_temp_files
+    - update_metrics

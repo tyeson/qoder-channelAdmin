@@ -1,0 +1,124 @@
+integration:
+  trae_specific:
+    description: Trae IDE 特定集成配置
+
+    context_providers:
+      - id: project_context
+        description: 自动获取项目上下文
+        auto_inject: true
+        includes:
+          - project_structure
+          - tech_stack
+          - dependencies
+          - recent_changes
+
+      - id: file_context
+        description: 当前文件上下文
+        trigger: on_file_focus
+        includes:
+          - current_file
+          - related_files
+          - imports
+
+      - id: git_context
+        description: Git状态上下文
+        trigger: on_demand
+        includes:
+          - branch
+          - uncommitted_changes
+          - recent_commits
+
+    tool_mappings:
+      - trae_tool: SearchCodebase
+        agent_tool: codebase_search
+        auto_wrap: true
+
+      - trae_tool: Read
+        agent_tool: file_operations.read_file
+        auto_wrap: true
+
+      - trae_tool: Write
+        agent_tool: file_operations.write_file
+        requires_approval: true
+
+      - trae_tool: Edit
+        agent_tool: file_operations.edit_file
+        requires_approval: true
+
+      - trae_tool: RunCommand
+        agent_tool: terminal
+        requires_approval: true
+
+    trigger_integration:
+      - source: trae_chat
+        description: 从Trae聊天窗口触发
+        format:
+          type: natural_language
+          parser: nlp_parser
+
+      - source: trae_command
+        description: 从命令面板触发
+        command: 'Agent Team: Run Task'
+
+      - source: trae_file
+        description: 从文件创建触发
+        watch_patterns:
+          - 'agentsTeam/requirements/*.md'
+          - 'agentsTeam/requirements/*.yaml'
+
+    output_handling:
+      - type: inline_preview
+        description: 在Trae中内联预览
+
+      - type: file_diff
+        description: 显示文件差异
+        action: show_diff
+
+      - type: artifact_panel
+        description: 在侧边栏显示产物
+
+      - type: notification
+        description: 任务完成通知
+
+  configuration:
+    trae_settings:
+      auto_trigger: true
+      show_progress: true
+      interactive_mode: true
+
+    workspace:
+      requirements_dir: ./agentsTeam/requirements
+      artifacts_dir: ./agentsTeam/artifacts
+      logs_dir: ./agentsTeam/logs
+
+    ui:
+      show_agent_avatar: true
+      show_workflow_diagram: true
+      enable_chat_commands: true
+
+  commands:
+    - command: 'agent-team.run'
+      description: 运行Agent Team
+      params:
+        - name: requirement
+          type: string
+          description: 需求描述或文件路径
+
+    - command: 'agent-team.status'
+      description: 查看当前任务状态
+
+    - command: 'agent-team.cancel'
+      description: 取消当前任务
+
+    - command: 'agent-team.history'
+      description: 查看历史任务
+
+    - command: 'agent-team.configure'
+      description: 配置Agent Team
+
+  keybindings:
+    - key: 'ctrl+shift+a t'
+      command: 'agent-team.run'
+
+    - key: 'ctrl+shift+a s'
+      command: 'agent-team.status'

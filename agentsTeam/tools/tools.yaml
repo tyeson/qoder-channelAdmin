@@ -1,0 +1,359 @@
+tools:
+  builtin:
+    - id: codebase_search
+      name: 代码库搜索
+      description: 在项目代码库中搜索代码、文件和符号
+      category: search
+      capabilities:
+        - 语义搜索
+        - 关键词搜索
+        - 文件名搜索
+        - 符号搜索
+      parameters:
+        query:
+          type: string
+          required: true
+          description: 搜索查询
+        search_type:
+          type: string
+          enum: [semantic, keyword, file, symbol]
+          default: semantic
+        target_directories:
+          type: array
+          items: string
+          description: 搜索范围
+      returns:
+        type: array
+        items:
+          type: object
+          properties:
+            file_path: string
+            line_number: integer
+            content: string
+            relevance_score: number
+      available_to:
+        - requirement_analyst
+        - developer
+        - tester
+        - reviewer
+
+    - id: file_operations
+      name: 文件操作
+      description: 读取、写入、编辑文件
+      category: io
+      capabilities:
+        - 读取文件
+        - 写入文件
+        - 编辑文件
+        - 删除文件
+        - 列出目录
+      subtools:
+        - id: read_file
+          parameters:
+            file_path:
+              type: string
+              required: true
+            offset:
+              type: integer
+            limit:
+              type: integer
+          returns:
+            content: string
+            lines: array
+            
+        - id: write_file
+          parameters:
+            file_path:
+              type: string
+              required: true
+            content:
+              type: string
+              required: true
+          returns:
+            success: boolean
+            
+        - id: edit_file
+          parameters:
+            file_path:
+              type: string
+              required: true
+            old_content:
+              type: string
+              required: true
+            new_content:
+              type: string
+              required: true
+          returns:
+            success: boolean
+            changes: object
+            
+        - id: list_directory
+          parameters:
+            path:
+              type: string
+              required: true
+            pattern:
+              type: string
+          returns:
+            entries: array
+      available_to:
+        - developer
+        - tester
+
+    - id: terminal
+      name: 终端执行
+      description: 执行命令行命令
+      category: execution
+      capabilities:
+        - 执行命令
+        - 获取输出
+        - 管理进程
+      parameters:
+        command:
+          type: string
+          required: true
+          description: 要执行的命令
+        cwd:
+          type: string
+          description: 工作目录
+        timeout:
+          type: integer
+          default: 60
+        blocking:
+          type: boolean
+          default: true
+      returns:
+        stdout: string
+        stderr: string
+        exit_code: integer
+      safety:
+        approval_required: true
+        dangerous_commands:
+          - rm -rf
+          - format
+          - del /s
+      available_to:
+        - developer
+        - tester
+
+    - id: web_search
+      name: 网络搜索
+      description: 搜索互联网获取信息
+      category: search
+      capabilities:
+        - 网页搜索
+        - 技术文档搜索
+        - API文档查询
+      parameters:
+        query:
+          type: string
+          required: true
+        num_results:
+          type: integer
+          default: 5
+        language:
+          type: string
+          default: zh-CN
+      returns:
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              title: string
+              url: string
+              snippet: string
+      available_to:
+        - requirement_analyst
+        - developer
+
+    - id: web_fetch
+      name: 网页获取
+      description: 获取网页内容
+      category: io
+      capabilities:
+        - 获取网页
+        - 解析HTML
+        - 提取内容
+      parameters:
+        url:
+          type: string
+          required: true
+        format:
+          type: string
+          enum: [markdown, text, html]
+          default: markdown
+      returns:
+        content: string
+        metadata: object
+      available_to:
+        - requirement_analyst
+        - developer
+
+    - id: test_runner
+      name: 测试运行器
+      description: 执行测试用例
+      category: testing
+      capabilities:
+        - 运行单元测试
+        - 运行集成测试
+        - 生成覆盖率报告
+      parameters:
+        test_type:
+          type: string
+          enum: [unit, integration, e2e, all]
+          default: all
+        test_pattern:
+          type: string
+          description: 测试文件匹配模式
+        coverage:
+          type: boolean
+          default: true
+      returns:
+        total: integer
+        passed: integer
+        failed: integer
+        coverage_percent: number
+        failures: array
+      available_to:
+        - developer
+        - tester
+
+    - id: linter
+      name: 代码检查器
+      description: 静态代码分析和质量检查
+      category: quality
+      capabilities:
+        - 语法检查
+        - 风格检查
+        - 安全扫描
+        - 复杂度分析
+      parameters:
+        files:
+          type: array
+          items: string
+          description: 要检查的文件
+        rules:
+          type: array
+          items: string
+          description: 使用的规则集
+        fix:
+          type: boolean
+          default: false
+          description: 是否自动修复
+      returns:
+        issues:
+          type: array
+          items:
+            type: object
+            properties:
+              file: string
+              line: integer
+              column: integer
+              severity: string
+              rule: string
+              message: string
+              suggestion: string
+      available_to:
+        - developer
+        - tester
+        - reviewer
+
+    - id: git_operations
+      name: Git操作
+      description: 版本控制操作
+      category: vcs
+      capabilities:
+        - 查看状态
+        - 查看差异
+        - 提交变更
+        - 查看历史
+      subtools:
+        - id: git_status
+          returns:
+            status: object
+            
+        - id: git_diff
+          parameters:
+            file: string
+          returns:
+            diff: string
+            
+        - id: git_log
+          parameters:
+            count: integer
+          returns:
+            commits: array
+      safety:
+        approval_required: true
+        for_operations:
+          - commit
+          - push
+          - reset
+      available_to:
+        - developer
+        - reviewer
+
+  external:
+    - id: database
+      name: 数据库操作
+      description: 数据库查询和操作
+      category: data
+      config:
+        connection_string: ${DB_CONNECTION_STRING}
+      capabilities:
+        - 查询数据
+        - 执行SQL
+      available_to:
+        - developer
+
+    - id: api_client
+      name: API客户端
+      description: 调用外部API
+      category: network
+      capabilities:
+        - HTTP请求
+        - API调用
+      available_to:
+        - developer
+        - requirement_analyst
+
+tool_registration:
+  auto_discover: true
+  discovery_paths:
+    - ./tools/custom
+    - ./tools/extensions
+    
+  registration_schema:
+    id: string
+    name: string
+    description: string
+    category: string
+    parameters: object
+    returns: object
+    available_to: array
+
+tool_safety:
+  approval_policy:
+    mode: whitelist
+    whitelist:
+      - codebase_search
+      - file_operations.read_file
+      - file_operations.list_directory
+      - web_search
+      - test_runner
+      - linter
+      
+    require_approval:
+      - file_operations.write_file
+      - file_operations.edit_file
+      - file_operations.delete_file
+      - terminal
+      - git_operations.commit
+      
+  rate_limiting:
+    enabled: true
+    limits:
+      web_search: 10/minute
+      terminal: 30/minute
+      file_operations: 100/minute
