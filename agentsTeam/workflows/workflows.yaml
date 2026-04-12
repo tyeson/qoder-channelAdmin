@@ -39,7 +39,7 @@ workflows:
         retry: 2
 
       - stage: implementation_review
-        agent: human_reviewer
+        agent: reviewer
         description: 实施审查阶段（手动）
         type: manual
         inputs:

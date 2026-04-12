@@ -143,5 +143,5 @@ output_schema:
 
 handoff:
   next_agents:
-    - human_reviewer
+    - reviewer
   output_format: implementation_review_package

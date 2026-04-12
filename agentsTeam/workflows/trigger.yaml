@@ -60,7 +60,7 @@ trigger_rules:
             notification: immediate
 
       - name: bug_critical
-        condition: "type == 'bug' and severity == 'critical'"
+        condition: "type == 'bug_report' and severity == 'critical'"
         action:
           workflow: bug_fix_flow
           params:

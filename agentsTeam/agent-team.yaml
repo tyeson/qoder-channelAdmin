@@ -6,7 +6,7 @@ team:
   orchestrator:
     name: TaskOrchestrator
     description: 任务调度中心，负责需求分析、任务分解和Agent协调
-    model: gpt-4-turbo
+    model: glm-5V-turbo
     max_iterations: 10
 
   agents:
@@ -34,14 +34,14 @@ trigger:
     - manual_invoke
 
   input_format:
-    source: markdown | yaml | json | natural_language
+    source: markdown # 可选值: markdown | yaml | json | natural_language
     required_fields:
       - title
       - description
       - priority
 
 execution:
-  mode: sequential | parallel | hybrid
+  mode: sequential # 可选值: sequential | parallel | hybrid
   timeout: 3600
   retry_policy:
     max_retries: 3
@@ -56,7 +56,7 @@ output:
 archive:
   enabled: true
   trigger: on_workflow_complete
-  naming: "<requirement-name>-<yyyy-mm-dd>"
+  naming: '<requirement-name>-<yyyy-mm-dd>'
   structure:
     - requirement.yaml
     - design/

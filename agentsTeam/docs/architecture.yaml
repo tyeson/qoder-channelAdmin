@@ -62,7 +62,7 @@ workflow_stages:
         description: 实施审查阶段（手动）
         type: manual
         blocking: true
-        reviewer: human_reviewer
+        reviewer: reviewer
         purpose: |
           由实施人员手动审查技术方案和任务拆解
           确认后方可进入自动开发阶段
@@ -135,3 +135,44 @@ implementation_review_guide:
     - 返回需求分析阶段修改
     - 记录拒绝原因
     - 通知相关人员
+
+trae_integration:
+  title: Trae 集成说明
+  description: Trae IDE 集成配置项支持自动触发、上下文注入、工具映射和输出处理。
+  key_components:
+    - name: context_providers
+      description: 自动注入项目结构、当前文件、Git 状态等上下文信息
+    - name: tool_mappings
+      description: 将 Trae 工具与 Agent 可用工具进行映射
+    - name: trigger_integration
+      description: 支持通过聊天、命令面板和文件事件触发工作流
+    - name: output_handling
+      description: 在 IDE 中展示内联预览、文件差异和产物面板
+    - name: commands
+      description: 定义运行、状态查询、取消和历史查看相关命令
+    - name: keybindings
+      description: 快捷键触发 Agent Team 操作
+
+communication_architecture:
+  title: 通信架构说明
+  description: Agent 团队内部通信通过消息总线和共享状态进行协调，支持异步/同步模式。
+  protocol:
+    - message_passing: Agent 之间通过消息进行交互
+    - async: 适用于并行任务和长时间运行操作
+    - sync: 适用于即时查询和响应
+  message_bus:
+    - max_queue_size: 1000
+    - message_ttl: 3600
+  message_types:
+    - task_assignment
+    - task_result
+    - query
+    - response
+    - notification
+  shared_state:
+    description: 保存当前任务、产物和上下文状态，支持 Agent 之间数据传递
+    access_control: read/write 分离，避免并发冲突
+  handoff_protocol:
+    - pre_handoff: 保存状态、校验输出、准备上下文
+    - handoff: 通知下一个 Agent、传输产物、更新状态
+    - post_handoff: 记录日志、清理临时文件、更新指标

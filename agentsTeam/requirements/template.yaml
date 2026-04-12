@@ -8,12 +8,18 @@ description: |
   - 功能要求
   - 技术约束
   - 验收标准
-  
+
 # 优先级
-priority: medium  # low | medium | high | critical
+priority: medium # low | medium | high | critical
 
 # 需求类型
-type: feature  # feature | bugfix | refactor | documentation
+type: feature # feature | bugfix | refactor | documentation
+
+# 严重程度（可选）
+severity: medium # low | medium | high | critical
+
+# 复杂度（可选）
+complexity: medium # low | medium | medium-high | high
 
 # 上下文信息（可选）
 context:
